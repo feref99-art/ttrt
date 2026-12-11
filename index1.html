@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شريط الأخبار</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: Tahoma, sans-serif; }
+
+  body {
+    background: #eef2f7;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+
+  .news-ticker {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 50px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(20,40,80,0.15);
+    max-width: 1100px;
+    margin: 0 auto;
+    border: 1px solid #e1e8f0;
+    height: 56px;
+  }
+
+  .ticker-label {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff;
+    padding: 0 26px;
+    height: 100%;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .ticker-label::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* الحاوية: نستخدم flex بدل padding */
+  .ticker-content {
+    flex: 1;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+
+  /* المسار المتحرك: يبدأ من اليمين ويتحرك لليسار */
+  .ticker-track {
+    display: flex;
+    white-space: nowrap;
+    animation: scroll 25s linear infinite;
+    will-change: transform;
+  }
+
+  .ticker-content:hover .ticker-track {
+    animation-play-state: paused;
+  }
+
+  /* الحركة: من 0 إلى -50% (لأن المحتوى مكرر مرتين) */
+  @keyframes scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(50%); }
+  }
+
+  /* كل خبر */
+  .news-item {
+    display: inline-flex;
+    align-items: center;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 0 24px;
+  }
+
+  .news-item::after {
+    content: '◆';
+    color: #2563eb;
+    margin-right: 24px;
+    font-size: 12px;
+  }
+
+  .refresh-btn {
+    background: #f1f5f9;
+    border: none;
+    border-right: 1px solid #e1e8f0;
+    color: #2563eb;
+    padding: 0 22px;
+    height: 100%;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: 0.3s;
+  }
+
+  .refresh-btn:hover {
+    background: #2563eb;
+    color: #fff;
+  }
+
+  @media (max-width: 600px) {
+    .ticker-label { padding: 0 16px; font-size: 12px; }
+    .news-item { font-size: 13px; padding: 0 16px; }
+    .news-item::after { margin-right: 16px; }
+    .refresh-btn { padding: 0 14px; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="news-ticker">
+  <div class="ticker-label">مباشر</div>
+  <div class="ticker-content">
+    <div class="ticker-track" id="track"></div>
+  </div>
+  <button class="refresh-btn" id="refreshBtn">⟳</button>
+</div>
+
+<script>
+  var newsBank = [
+    "افتتاح مؤتمر التكنولوجيا السنوي بحضور نخبة من الخبراء",
+    "ارتفاع مؤشرات الأسواق العالمية بنسبة 2.5% اليوم",
+    "إطلاق مبادرة جديدة لدعم المشاريع الصغيرة والمتوسطة",
+    "حالة الطقس: أجواء معتدلة مع فرص لأمطار متفرقة",
+    "وزارة التعليم تعلن عن نتائج الامتحانات النهائية",
+    "توقيع اتفاقية تعاون اقتصادي بين عدة دول",
+    "اكتشاف علمي جديد في مجال الطاقة المتجددة",
+    "انطلاق فعاليات المهرجان الثقافي الدولي",
+    "إعلان أسماء الفائزين في مسابقة الابتكار",
+    "تحذيرات من موجة حارة تشهدها البلاد نهاية الأسبوع"
+  ];
+
+  var countToShow = 5;
+  var track = document.getElementById('track');
+  var refreshBtn = document.getElementById('refreshBtn');
+
+  function shuffle(arr) {
+    var copy = arr.slice();
+    for (var i = copy.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = copy[i]; copy[i] = copy[j]; copy[j] = t;
+    }
+    return copy;
+  }
+
+  function renderNews() {
+    var picked = shuffle(newsBank).slice(0, countToShow);
+    // نكرر الأخبار مرتين لضمان حركة سلسة بلا فراغات
+    var all = picked.concat(picked);
+    var html = '';
+    for (var i = 0; i < all.length; i++) {
+      html += '<span class="news-item">' + all[i] + '</span>';
+    }
+    track.innerHTML = html;
+  }
+
+  refreshBtn.addEventListener('click', renderNews);
+  renderNews();
+</script>
+
+</body>
+</html>
